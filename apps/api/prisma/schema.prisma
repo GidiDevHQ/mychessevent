@@ -1,0 +1,152 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ──────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+enum EventStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  CANCELLED
+}
+
+enum ReportReason {
+  SCAM
+  INCORRECT_INFO
+  PAYMENT_ISSUE
+  ORGANIZER_MISCONDUCT
+  HARASSMENT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+// ── Models ─────────────────────────────────────────────
+
+// Auth-only fields — kept separate from public-facing profile data
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  password      String        // bcrypt hash, never plaintext
+  role          Role          @default(USER)
+  accountStatus AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  profile         Profile?
+  eventsOrganized Event[]             @relation("Organizer")
+  registrations   EventRegistration[]
+  reports         Report[]
+
+  @@index([email])
+  @@index([accountStatus])
+  @@map("users")
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName     String
+  username        String   @unique
+  bio             String?
+  location        String?
+  profileImageUrl String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([username])
+  @@map("profiles")
+}
+
+model Event {
+  id                   String      @id @default(cuid())
+  title                String
+  description          String
+  eventType            String      // "tournament", "simul", "meetup" etc — loose by design, not an enum yet
+  startTime            DateTime
+  endTime              DateTime
+  venue                String
+  location             String
+  capacity             Int?
+  registrationDeadline DateTime?
+  entryFee             Decimal?    @db.Decimal(10, 2)
+  imageUrl             String?
+  status               EventStatus @default(PENDING)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  organizerId   String
+  organizer     User                @relation("Organizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  registrations EventRegistration[]
+  reports       Report[]
+
+  @@index([organizerId])
+  @@index([status])
+  @@index([startTime])
+  @@map("events")
+}
+
+model EventRegistration {
+  id        String             @id @default(cuid())
+  status    RegistrationStatus @default(REGISTERED)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([eventId])
+  @@index([userId])
+  @@index([status])
+  @@map("event_registrations")
+}
+
+model Report {
+  id        String       @id @default(cuid())
+  reason    ReportReason
+  details   String?      // optional free-text elaboration, especially useful for OTHER
+  status    ReportStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  reporterId String
+  reporter   User   @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  eventId    String
+  event      Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, eventId])
+  @@index([eventId])
+  @@index([status])
+  @@map("reports")
+}
