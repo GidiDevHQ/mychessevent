@@ -5,7 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
- }
+  }
 
 // ── Enums ──────────────────────────────────────────────
 
@@ -47,6 +47,12 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum TokenType {
+  EMAIL_VERIFICATION
+  PHONE_VERIFICATION
+  PASSWORD_RESET
+}
+
 // ── Models ─────────────────────────────────────────────
 
 // Auth-only fields — kept separate from public-facing profile data
@@ -59,14 +65,32 @@ model User {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
+  phone           String?     @unique
+  emailVerified   Boolean     @default(false)
+
   profile         Profile?
   eventsOrganized Event[]             @relation("Organizer")
   registrations   EventRegistration[]
-  reports         Report[]
+  reports           Report[]
+  verificationTokens Verification[]
 
   @@index([email])
   @@index([accountStatus])
   @@map("users")
+}
+
+model Verification {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      TokenType
+  token     String      @unique
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@map("verification_token")
 }
 
 model Profile {

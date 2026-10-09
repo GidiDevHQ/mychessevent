@@ -3,7 +3,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
-import { config } from 'process';
+import { EventsModule } from './modules/events/events.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
     imports: [
@@ -11,6 +12,8 @@ import { config } from 'process';
             isGlobal: true
         }),
         PrismaModule,
+        EventsModule,
+        AuthModule
     ],
     controllers: [AppController],
     providers: [AppService],
