@@ -53,13 +53,17 @@ enum TokenType {
   PASSWORD_RESET
 }
 
+enum OAuthProvider {
+  GOOGLE
+}
+
 // ── Models ─────────────────────────────────────────────
 
 // Auth-only fields — kept separate from public-facing profile data
 model User {
   id            String        @id @default(cuid())
   email         String        @unique
-  password      String        // bcrypt hash, never plaintext
+  password      String?       // Argon2 hash for password-based accounts
   role          Role          @default(USER)
   accountStatus AccountStatus @default(ACTIVE)
   createdAt     DateTime      @default(now())
@@ -72,14 +76,16 @@ model User {
   eventsOrganized Event[]             @relation("Organizer")
   registrations   EventRegistration[]
   reports           Report[]
-  verificationTokens Verification[]
+  verificationTokens VerificationToken[]
+  oauthAccounts      OAuthAccount[]
+  authExchangeCodes  AuthExchangeCode[]
 
   @@index([email])
   @@index([accountStatus])
   @@map("users")
 }
 
-model Verification {
+model VerificationToken {
   id        String      @id @default(cuid())
   userId    String
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -91,6 +97,39 @@ model Verification {
   @@index([userId])
   @@index([token])
   @@map("verification_token")
+}
+
+model OAuthAccount {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          OAuthProvider
+  providerAccountId String
+  createdAt         DateTime      @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@map("oauth_accounts")
+}
+
+model OAuthState {
+  stateHash String   @id
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("oauth_states")
+}
+
+model AuthExchangeCode {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("auth_exchange_codes")
 }
 
 model Profile {
