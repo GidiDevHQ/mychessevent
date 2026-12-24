@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { EventsModule } from './modules/events/events.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ProfilesModule } from './modules/profiles/profiles.module';
 
 @Module({
     imports: [
@@ -13,7 +14,8 @@ import { AuthModule } from './modules/auth/auth.module';
         }),
         PrismaModule,
         EventsModule,
-        AuthModule
+        AuthModule,
+        ProfilesModule
     ],
     controllers: [AppController],
     providers: [AppService],

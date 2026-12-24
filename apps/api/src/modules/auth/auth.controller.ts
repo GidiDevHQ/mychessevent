@@ -21,6 +21,7 @@ import { ForgotPasswordDto } from "./dto/forgot-password.dto";
 import { ResetPasswordDto } from "./dto/reset-password.dto";
 import { CompleteProfileDto } from "./dto/complete-profile.dto";
 import { ExchangeGoogleCodeDto } from "./dto/exchange-google-code.dto";
+import { VerifyEmailDto } from "./dto/verify-email.dto";
 
 type AuthenticatedRequest = ExpressRequest & { user: { userId: string } };
 
@@ -98,9 +99,9 @@ export class AuthController {
   getProfile(@Req() req: ExpressRequest) {
     return req.user;
   }
-  @Get("verify-email")
-  verifyEmail(@Query("token") token: string) {
-    return this.authService.verifyEmail(token);
+  @Post("verify-email")
+  verifyEmail(@Body() dto: VerifyEmailDto) {
+    return this.authService.verifyEmail(dto.token);
   }
 
   @Post("complete-profile")

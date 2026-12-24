@@ -77,6 +77,9 @@ The current app structure includes:
   - event listing
   - event discovery API
 
+- `apps/api/src/modules/profiles`
+  - authenticated player profile retrieval and updates (`GET/PATCH /profiles/me`)
+
 - `apps/api/prisma/schema.prisma`
   - `User`
   - `Profile`
@@ -142,12 +145,12 @@ npm run start:dev
 
 ### Priority 1 — Core trust and auth
 
-- [ ] User registration and email verification
-- [ ] JWT login and authenticated profile access
+- [x] User registration and email verification
+- [x] JWT login and authenticated profile access
 - [x] Password reset request and single-use reset tokens
 - [x] Google sign-up/sign-in with one-time exchange code
 - [x] Google account profile completion
-- [ ] Player profile management
+- [x] Player profile management
 
 ### Priority 2 — Core event workflow
 

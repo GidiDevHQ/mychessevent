@@ -6,6 +6,8 @@ import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./strategies/jwt.strategy";
 import { PassportModule } from "@nestjs/passport";
 import { EmailModule } from "../email/email.module";
+import { RolesGuard } from "./guards/roles.guard";
+import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 
 @Module({
     imports: [
@@ -22,6 +24,7 @@ import { EmailModule } from "../email/email.module";
         }),],
 
     controllers: [AuthController],
-    providers: [AuthService, JwtStrategy],
+    providers: [AuthService, JwtStrategy, JwtAuthGuard, RolesGuard],
+    exports: [JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}

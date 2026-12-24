@@ -203,11 +203,9 @@ describe("AuthController", () => {
     expect(controller.getProfile({ user } as unknown as ExpressRequest)).toBe(
       user,
     );
-    await expect(controller.verifyEmail("verification-token")).resolves.toEqual(
-      {
-        message: "Email verified",
-      },
-    );
+    await expect(
+      controller.verifyEmail({ token: "verification-token" }),
+    ).resolves.toEqual({ message: "Email verified" });
     expect(authService.verifyEmail).toHaveBeenCalledWith("verification-token");
   });
 
@@ -236,7 +234,7 @@ describe("AuthController", () => {
       ["googleCallback", "google/callback", 0],
       ["exchangeGoogleCode", "google/exchange", 1],
       ["getProfile", "me", 0],
-      ["verifyEmail", "verify-email", 0],
+      ["verifyEmail", "verify-email", 1],
       ["completeProfile", "complete-profile", 1],
     ];
 

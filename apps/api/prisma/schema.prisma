@@ -66,6 +66,7 @@ model User {
   password      String?       // Argon2 hash for password-based accounts
   role          Role          @default(USER)
   accountStatus AccountStatus @default(ACTIVE)
+  tokenVersion  Int           @default(0)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

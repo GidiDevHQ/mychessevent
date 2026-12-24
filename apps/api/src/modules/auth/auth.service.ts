@@ -110,7 +110,12 @@ export class AuthService {
       throw new ForbiddenException("This account is not active.");
     }
 
-    return this.createAccessToken(user.id, user.email, user.role);
+    return this.createAccessToken(
+      user.id,
+      user.email,
+      user.role,
+      user.tokenVersion,
+    );
   }
 
   async verifyEmail(token: string) {
@@ -220,7 +225,10 @@ export class AuthService {
 
       await tx.user.update({
         where: { id: record.userId },
-        data: { password: hashedPassword },
+        data: {
+          password: hashedPassword,
+          tokenVersion: { increment: 1 },
+        },
       });
       await tx.verificationToken.deleteMany({
         where: { userId: record.userId, type: "PASSWORD_RESET" },
@@ -393,7 +401,12 @@ export class AuthService {
     }
 
     return {
-      accessToken: await this.createAccessToken(user.id, user.email, user.role),
+      accessToken: await this.createAccessToken(
+        user.id,
+        user.email,
+        user.role,
+        user.tokenVersion,
+      ),
       profileComplete: Boolean(user.profile),
     };
   }
@@ -487,7 +500,13 @@ export class AuthService {
     userId: string,
     email: string,
     role: string,
+    tokenVersion: number,
   ): Promise<string> {
-    return this.jwtService.signAsync({ sub: userId, email, role });
+    return this.jwtService.signAsync({
+      sub: userId,
+      email,
+      role,
+      ver: tokenVersion,
+    });
   }
 }

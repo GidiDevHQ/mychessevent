@@ -5,6 +5,7 @@ import { ForgotPasswordDto } from "./forgot-password.dto";
 import { LoginDto } from "./login.dto";
 import { RegisterDto } from "./register.dto";
 import { ResetPasswordDto } from "./reset-password.dto";
+import { VerifyEmailDto } from "./verify-email.dto";
 
 describe("Auth DTO validation", () => {
   it("accepts a valid registration payload", async () => {
@@ -30,6 +31,18 @@ describe("Auth DTO validation", () => {
     expect(errors.map(({ property }) => property)).toEqual(
       expect.arrayContaining(["email", "password"]),
     );
+  });
+
+  it("rejects registration usernames outside the allowed format", async () => {
+    const dto = Object.assign(new RegisterDto(), {
+      email: "player@example.com",
+      password: "secure-password",
+      displayName: "Chess Player",
+      username: "invalid username",
+    });
+
+    const errors = await validate(dto);
+    expect(errors.map(({ property }) => property)).toContain("username");
   });
 
   it("requires a valid email and non-empty password for login", async () => {
@@ -91,5 +104,12 @@ describe("Auth DTO validation", () => {
 
     const errors = await validate(dto);
     expect(errors.map(({ property }) => property)).toContain("code");
+  });
+
+  it("requires a non-empty verification token", async () => {
+    const dto = Object.assign(new VerifyEmailDto(), { token: "" });
+
+    const errors = await validate(dto);
+    expect(errors.map(({ property }) => property)).toContain("token");
   });
 });

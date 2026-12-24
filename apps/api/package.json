@@ -65,7 +65,8 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "moduleNameMapper": {
-      "^@nestjs/swagger$": "<rootDir>/test/mocks/nest-swagger.ts"
+      "^@nestjs/swagger$": "<rootDir>/test/mocks/nest-swagger.ts",
+      "^@/(.*)$": "<rootDir>/$1"
     },
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
